@@ -52,9 +52,12 @@ if (
 
 // The grader mounts a writable /output and runs this program with no
 // network in a read-only folder. Honour MAKEFUN_OUTPUT_DIR when the
-// harness sets it, otherwise write to /output. Never create
-// directories here: /output is provided by the grader.
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+// harness sets it, otherwise write to /output. Treat an empty value
+// the same as unset: with `??` an empty string would resolve the
+// output path to "entry.txt" in the current directory, which fails
+// when that directory is read-only. Never create directories here:
+// /output is provided by the grader.
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 
 writeFileSync(join(outDir, "entry.txt"), `${MESSAGE}\n`, "utf8");
 console.log(
